@@ -1,6 +1,6 @@
 # Super Mario Bros — Nintendo DS Port
 
-Port per Nintendo DS di [SMB Vanilla](https://github.com/nukep/smb-vanilla-port). Frontend DS di Francesco Pio Pipino. Richiede una copia personale di *Super Mario Bros.* NTSC (SHA-1 `EA343F4E445A9050D4B4FBAC2C77D0693B1D0922`); la ROM non è inclusa.
+Port per Nintendo DS di [SMB Vanilla](https://github.com/nukep/smb-vanilla-port). Richiede una copia personale di *Super Mario Bros.* NTSC (SHA-1 `EA343F4E445A9050D4B4FBAC2C77D0693B1D0922`); la ROM non è inclusa.
 
 ## Compilazione
 
