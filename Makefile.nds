@@ -1,0 +1,62 @@
+# Nintendo DS frontend. Requires devkitARM, libnds, calico and ndstool.
+ifeq ($(strip $(DEVKITPRO)),)
+$(error Set DEVKITPRO to the devkitPro installation directory)
+endif
+include $(DEVKITARM)/ds_rules
+
+TARGET := smb-vanilla-ds
+BUILD := build/nds
+
+# Banner shown in the Nintendo DS launcher. Edit these three lines.
+GAME_TITLE := Super Mario Bros.
+GAME_SUBTITLE1 := Nintendo DS Port
+GAME_SUBTITLE2 := by Francesco Pio Pipino
+
+# The icon must be a 32x32, 16-colour indexed BMP in the project root.
+GAME_ICON := icon.bmp
+CORE := src/smbcore/common.c src/smbcore/common_sound.c src/smbcore/area.c
+SHARED := src/platform/nds/main_nds.c src/platform/render_raster.c src/smbcore/smbcore.c
+OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(SHARED)) $(patsubst src/smbcore/%.c,$(BUILD)/smb1/%.o,$(CORE)) $(BUILD)/smb1/smb1only.o $(patsubst src/smbcore/%.c,$(BUILD)/smb2j/%.o,$(CORE)) $(BUILD)/smb2j/smb2jonly.o
+OBJECTS += $(BUILD)/smb_rom.o
+AUDIO ?= 1
+ifeq ($(AUDIO),1)
+CPP_SOURCES := src/platform/nds/audio_nds.cpp Nes_Snd_Emu/nes_apu/Nes_Apu.cpp Nes_Snd_Emu/nes_apu/Nes_Oscs.cpp Nes_Snd_Emu/nes_apu/Blip_Buffer.cpp
+OBJECTS += $(patsubst %.cpp,$(BUILD)/%.o,$(CPP_SOURCES))
+LINKER := $(CXX)
+else
+LINKER := $(CC)
+endif
+ARCH := -march=armv5te -mtune=arm946e-s -marm
+CFLAGS := -O2 -g -Wall -std=gnu11 -DARM9 -D__NDS__ -I./src -I./src/smbcore -I$(DEVKITPRO)/libnds/include -I$(DEVKITPRO)/calico/include -I$(DEVKITPRO)/portlibs/nds/include -ffunction-sections -fdata-sections $(ARCH)
+CXXFLAGS := $(filter-out -std=gnu11,$(CFLAGS)) -std=gnu++17 -I./Nes_Snd_Emu -fno-rtti -fno-exceptions
+LDFLAGS := -specs=$(DEVKITPRO)/calico/share/ds9.specs -Wl,--gc-sections $(ARCH)
+LIBS := -L$(DEVKITPRO)/portlibs/nds/lib -L$(DEVKITPRO)/libnds/lib -L$(DEVKITPRO)/calico/lib -lnds9 -lcalico_ds9
+ifeq ($(AUDIO),1)
+CFLAGS += -DSMB_NDS_AUDIO
+LIBS := -lmm9 $(LIBS)
+endif
+
+.PHONY: all clean
+all: $(TARGET).nds
+$(BUILD)/smb_rom.o: nds_data/smb.nes
+	@mkdir -p $(dir $@)
+	$(DEVKITARM)/bin/arm-none-eabi-objcopy -I binary -O elf32-littlearm -B arm $< $@
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+$(BUILD)/smb1/%.o: src/smbcore/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -DSMB1_MODE -c $< -o $@
+$(BUILD)/smb2j/%.o: src/smbcore/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -DSMB2J_MODE -c $< -o $@
+$(TARGET).elf: $(OBJECTS)
+	$(LINKER) $(LDFLAGS) $(OBJECTS) $(LIBS) -o $@
+$(TARGET).nds: $(TARGET).elf $(wildcard $(GAME_ICON))
+	@test -f "$(GAME_ICON)" || { echo "Icona mancante: metti icon.bmp nella cartella principale (BMP 32x32, 16 colori)."; exit 1; }
+	ndstool -c $@ -9 $< -7 $(DEVKITPRO)/calico/bin/ds7_maine.elf -b "$(GAME_ICON)" "$(GAME_TITLE);$(GAME_SUBTITLE1);$(GAME_SUBTITLE2)"
+clean:
+	rm -rf $(BUILD) $(TARGET).elf $(TARGET).nds

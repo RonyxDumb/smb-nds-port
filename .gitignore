@@ -1,0 +1,16 @@
+.vs
+.vscode
+/out*
+/bin
+
+/rawsmb.*
+/smb.*
+
+/build
+archive
+*.nes
+*.fds
+nds_data/*.nes
+/smb-vanilla-ds.nds
+*.elf
+build/nds/
