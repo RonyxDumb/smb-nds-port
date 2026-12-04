@@ -27,6 +27,11 @@ struct SMB_state {
 
   // For SMB2J
   u8 patch_current_player;
+
+  // Sprite data (OAM) as it was transferred at the start of the last frame.
+  u8 frame_oam[256];
+  // True when the loaded SMB1 image was converted from the European (PAL) ROM.
+  bool converted_from_pal;
 };
 
 // The singleton SMB_state used during the SMB_tick() invocation. This is considered internal and should not be used by callers of the library.

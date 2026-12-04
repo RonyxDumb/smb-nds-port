@@ -1,5 +1,5 @@
+# The devkitARM image already ships libnds, calico, maxmod and ndstool.
 FROM devkitpro/devkitarm:20260221
 ENV DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM
 ENV PATH=/opt/devkitpro/tools/bin:/opt/devkitpro/devkitARM/bin:$PATH
-RUN dkp-pacman -Syu --noconfirm && dkp-pacman -S --needed --noconfirm nds-dev libfilesystem
 WORKDIR /project

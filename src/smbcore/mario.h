@@ -70,6 +70,20 @@ void SMB_tick(struct SMB_state *state);
 // Pass NULL to skip graphics work for a frame while retaining game logic.
 void SMB_set_draw_callback(struct SMB_state *state,
                            void (*draw_tile)(void *userdata, const struct SMB_tile tile));
+// Raw PPU frame state for frontends that use hardware tile/sprite engines
+// instead of the draw_tile callback. Valid after SMB_tick().
+struct SMB_frame_info {
+  bool screen_on;
+  u16 scroll_x;          // 0..511, selects nametable $2000/$2400
+  const u8 *oam;         // 64 sprites * 4 bytes, NES OAM layout
+  const u8 *nametables;  // PPU $2000-$27FF (two 1 KiB nametables)
+  const u8 *palette;     // PPU $3F00-$3F1F
+};
+void SMB_get_frame_info(const struct SMB_state *state, struct SMB_frame_info *out);
+// True when the European (PAL) SMB1 ROM was detected and converted to the
+// NTSC data layout and timing used by this port.
+bool SMB_rom_is_pal(const struct SMB_state *state);
+
 u8 *SMB_ram(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
 
