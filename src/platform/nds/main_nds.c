@@ -266,7 +266,10 @@ static void draw_player_icon(int x, int y, bool big) {
   const u8 colours[4] = {0, COL_ICON + 1, COL_ICON + 2, COL_ICON + 3};
   for (int i = 0; i < 8; ++i) {
     if (table[i] == 0xFC) continue;  // empty tile
-    draw_chr(table[i], x + (i & 1) * 16, y + (i >> 1) * 16, 2, false, colours);
+    // Like the game, a row that repeats the same tile is mirrored on the right
+    // (symmetric legs/body of the standing poses).
+    bool mirror = (i & 1) && table[i] == table[i - 1];
+    draw_chr(table[i], x + (i & 1) * 16, y + (i >> 1) * 16, 2, mirror, colours);
   }
 }
 
